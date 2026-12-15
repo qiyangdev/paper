@@ -1,0 +1,101 @@
+---
+title: "How I Used On-Device AI in My iOS Task Manager"
+pubDatetime: 2026-12-15T11:56:00+08:00
+description: "Notes on using Apple’s Foundation Models framework for task sorting, suggestions, and a daily review widget in my iOS app."
+tags:
+  - Swift
+  - Foundation Models
+  - iOS
+---
+
+import IPhonePreview from "../../components/IPhonePreview.astro";
+import taskList from "../../assets/images/on-device-ai-in-today/task-list.png";
+import suggestions from "../../assets/images/on-device-ai-in-today/suggestions.png";
+import dailyReview from "../../assets/images/on-device-ai-in-today/daily-review.png";
+
+The first thing I check in Today, my iOS task manager, is whether the on-device model is available. I use Apple’s Foundation Models framework for three features, and I want people to know why a switch might be disabled.
+
+## Checking model availability
+
+In Settings, I show the model’s status just above the feature switches. Here’s how I turn `SystemLanguageModel.default.availability` into a short label.
+
+```swift
+import FoundationModels
+
+var modelStatus: String {
+    switch SystemLanguageModel.default.availability {
+    case .available:
+        return "Available"
+    case .unavailable(let reason):
+        switch reason {
+        case .deviceNotEligible:
+            return "Unsupported Device"
+        case .appleIntelligenceNotEnabled:
+            return "Not Enabled"
+        case .modelNotReady:
+            return "Not Ready"
+        @unknown default:
+            return "Unavailable"
+        }
+    }
+}
+```
+
+“Not Enabled” tells me Apple Intelligence is turned off. “Not Ready” tells me to try again later. In either case, I can still add tasks by hand.
+
+With the model available, I tried all three features on the same small project. I had a talk to rehearse and a set of slides to get printed.
+
+## Intelligent Sorting
+
+In an early test, I deliberately put “Pick up the printed slides” above “Email the slides to the print shop”. I wanted to see if the model would swap them. It left them alone.
+
+I tried the same setup again on the iPhone Duo simulator after changing how sorting works. The shop needed the file by 3 p.m. I could collect the prints at 4, and rehearsal was at 5.
+
+<IPhonePreview
+  model="iPhoneDuoOuter"
+  initialScreenshot={taskList}
+  alt="Today lists emailing the slides by 3 p.m., collecting the prints at 4 p.m., rehearsing at 5 p.m., then buying coffee."
+/>
+
+This time the email came first. The distinction I care about is between “by 3 p.m.” and “at 4 p.m.” One tells me when I need to be done. The other tells me when to show up.
+
+I used to ask the model for the whole list in order. Now it picks out details about each task, and Swift works out the order. That also lets me account for urgency and whether someone else is waiting on the work.
+
+## Task Suggestions
+
+For a separate test, I opened New Task and typed a single sentence.
+
+> Email the slides by 3 p.m. and pick up the prints at 4 p.m.
+
+<IPhonePreview
+  model="iPhoneDuoOuter"
+  initialScreenshot={suggestions}
+  alt="The two selected suggestions omit the times shown in the original sentence."
+/>
+
+I asked for a list of task titles. I got “Email the slides” and “Pick up the prints”. The model found both tasks and dropped both times, the very details that helped with sorting.
+
+That’s why I like having the original sentence right above the suggestions. I can compare them before saving, or deselect everything and keep the sentence as one task.
+
+## Daily Review
+
+In an earlier test, I marked the email and pickup as done. Rehearsing and buying coffee were still on my list. I gave the model both groups and asked for a short summary that would fit in a widget.
+
+> You’ve sent the slides and picked them up.\
+> Let’s grab coffee and finish rehearsing the talk.
+
+“Let’s grab coffee” made it sound like I’d invited the app along.
+
+Here’s how the widget looks in the gallery, where it uses sample text.
+
+<IPhonePreview
+  model="iPhoneDuoOuter"
+  initialScreenshot={dailyReview}
+  alt="The Daily Review widget preview shows a short sample summary about a prototype, a design review, testing and an evening walk."
+/>
+
+If I move coffee above rehearsal, the review stays the same. Once I finish rehearsing, there’s something new to say.
+
+## What I learned
+
+What surprised me most was how often the model got the general idea right and missed a detail that mattered. A playful line about coffee made me smile. Losing “by 3 p.m.” could mean missing the print deadline. That difference shaped two decisions in Today. I let Swift work out the order, and I keep the original sentence in view so I can catch what the model left out.
