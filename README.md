@@ -33,7 +33,6 @@ The build downloads Google Sans Code through Astro's Google Fonts provider and r
 - `src/pages/` — site routes, including the homepage.
 - `src/content/pages/about.md` — About page content.
 - `src/content/posts/` — Markdown and MDX posts.
-- `src/content/components/` — MDX component documentation.
 - `src/components/`, `src/layouts/`, and `src/styles/` — shared UI and styling.
 - `public/` — static assets, including the favicon.
 
