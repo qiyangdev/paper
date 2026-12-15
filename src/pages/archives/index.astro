@@ -14,6 +14,7 @@ import { postFilter } from "@/utils/postFilter";
 import { getPostsByGroupCondition } from "./_utils/getPostsByGroupCondition";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
+import { resolveTimezone } from "@/utils/resolveTimezone";
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
@@ -33,7 +34,7 @@ const filteredPosts = posts.filter(postFilter);
 const monthFormatter = new Intl.DateTimeFormat(locale, { month: "long" });
 
 const publishDate = ({ data }: CollectionEntry<"posts">) =>
-  dayjs(data.pubDatetime).tz(data.timezone ?? config.site.timezone);
+  dayjs(data.pubDatetime).tz(resolveTimezone(data.timezone ?? config.site.timezone));
 ---
 
 <Layout title={`${t.pages.archivesTitle} | ${config.site.title}`}>
